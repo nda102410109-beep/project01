@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>용유중 진학센터</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Pretendard','맑은 고딕',sans-serif;
+}
+
+body{
+background:#eef3ff;
+max-width:430px;
+margin:auto;
+min-height:100vh;
+color:#222;
+}
+
+.topbar{
+display:flex;
+align-items:center;
+gap:10px;
+padding:18px 16px;
+font-size:20px;
+font-weight:700;
+color:#1565c0;
+}
+
+.backBtn{
+background:#fff;
+border:none;
+border-radius:12px;
+padding:8px 12px;
+font-size:14px;
+cursor:pointer;
+box-shadow:0 4px 10px rgba(0,0,0,0.08);
+}
+
+.sub{
+padding:0 16px 14px;
+font-size:14px;
+color:#666;
+}
+
+.page{
+display:none;
+padding:0 16px 30px;
+}
+
+.show{
+display:block;
+}
+
+.card{
+background:#fff;
+border-radius:22px;
+padding:18px;
+margin-bottom:16px;
+box-shadow:0 10px 25px rgba(0,0,0,0.07);
+}
+
+h2{
+font-size:20px;
+margin-bottom:14px;
+}
+
+button{
+width:100%;
+border:none;
+border-radius:16px;
+padding:15px;
+font-size:15px;
+font-weight:700;
+cursor:pointer;
+margin-top:10px;
+}
+
+.primary{background:#1565c0;color:#fff;}
+.gray{background:#eef1f5;}
+.red{background:#ef5350;color:#fff;}
+
+input,select{
+width:100%;
+padding:14px;
+border-radius:14px;
+border:1px solid #d9dfe8;
+font-size:15px;
+margin-top:10px;
+}
+
+.typeGrid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-top:10px;
+}
+
+.typeBtn{
+padding:14px;
+border-radius:16px;
+background:#f5f7fb;
+border:1px solid #dfe6f0;
+text-align:center;
+font-size:14px;
+font-weight:700;
+cursor:pointer;
+}
+
+.typeBtn.active{
+background:#1565c0;
+color:#fff;
+border-color:#1565c0;
+}
+
+.step{
+font-size:13px;
+font-weight:700;
+color:#1565c0;
+margin-top:14px;
+margin-bottom:6px;
+}
+
+.resultItem{
+padding:16px;
+border-radius:16px;
+background:#f8faff;
+margin-top:10px;
+font-weight:700;
+cursor:pointer;
+border:1px solid #e0e8f5;
+}
+
+.posterBox{
+background:#f7f9fc;
+border:1px dashed #cfd8e6;
+border-radius:18px;
+padding:16px;
+min-height:320px;
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+}
+
+.posterBox img{
+max-width:100%;
+border-radius:14px;
+}
+
+.dropZone{
+border:2px dashed #1565c0;
+background:#f5f9ff;
+padding:25px;
+border-radius:18px;
+text-align:center;
+margin-top:12px;
+cursor:pointer;
+font-weight:700;
+color:#1565c0;
+}
+
+.preview{
+width:100%;
+margin-top:12px;
+border-radius:16px;
+display:none;
+}
+
+.small{
+font-size:13px;
+color:#777;
+margin-top:8px;
+text-align:center;
+}
+
+.empty{
+font-size:15px;
+color:#888;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar" id="topbar">
+🎓 용유중 진학센터
+</div>
+<div class="sub">고등학교 진학 정보를 쉽고 빠르게 찾아보세요.</div>
+
+<!-- 로그인 -->
+<div class="page show" id="loginPage">
+
+<div class="card">
+<h2>시작하기</h2>
+<button class="gray" onclick="guestLogin()">게스트로 이용하기</button>
+<button class="primary" onclick="openTeacher()">교사 전용 로그인</button>
+</div>
+
+<div class="card" id="teacherLoginBox" style="display:none;">
+<h2>교사 로그인</h2>
+<input id="adminId" placeholder="아이디">
+<input id="adminPw" type="password" placeholder="비밀번호">
+<button class="primary" onclick="teacherLogin()">로그인</button>
+<div class="small">admin / 1234!</div>
+<button class="gray" onclick="closeTeacher()">뒤로가기</button>
+</div>
+
+</div>
+
+<!-- 메인 -->
+<div class="page" id="mainPage">
+
+<div class="card">
+<h2>학교 찾기</h2>
+
+<div class="step">STEP 1. 유형 선택</div>
+<div class="typeGrid" id="typeGrid"></div>
+
+<div class="step">STEP 2. 지역 선택</div>
+<select id="regionSelect"></select>
+
+<div class="step">STEP 3. 학교 선택</div>
+<select id="schoolSelect"></select>
+
+<button class="primary" onclick="searchSchool()">조회하기</button>
+</div>
+
+<div class="card">
+<h2>조회 결과</h2>
+<div id="resultBox"></div>
+</div>
+
+<div class="card" id="teacherMenu" style="display:none;">
+<h2>교사 전용</h2>
+<button class="gray" onclick="openManage()">학교 수정 / 포스터 관리</button>
+<button class="red" onclick="logout()">로그아웃</button>
+</div>
+
+</div>
+
+<!-- 교사 관리 -->
+<div class="page" id="managePage">
+
+<div class="card">
+<h2>학교 관리</h2>
+
+<select id="manageType"></select>
+<select id="manageRegion"></select>
+<input id="manageName" placeholder="학교 이름 입력">
+
+<div class="dropZone" id="dropZone">📂 포스터 사진 올리기</div>
+<input type="file" id="fileInput" accept="image/*" style="display:none;">
+<img id="preview" class="preview">
+
+<button class="primary" onclick="saveSchool()">학교 추가 / 수정</button>
+<button class="red" onclick="deleteSchool()">학교 삭제</button>
+<button class="gray" onclick="backMain()">뒤로가기</button>
+
+</div>
+
+</div>
+
+<!-- 상세 -->
+<div class="page" id="detailPage">
+
+<div class="card">
+<h2 id="detailTitle">학교명</h2>
+
+<div class="posterBox" id="posterBox">
+<div class="empty">등록된 포스터가 없습니다.</div>
+</div>
+
+<button class="gray" onclick="backMain()">뒤로가기</button>
+
+</div>
+
+</div>
+
+<script>
+let schools = JSON.parse(localStorage.getItem("schools")) || [];
+let selectedType = "일반고";
+let selectedImage = "";
+let teacherMode = false;
+
+const types = [
+"일반고","특성화고","마이스터고","특목고",
+"국제고&외국어고","자율고","예체고","과학고"
+];
+
+const regions = [
+"서울특별시","인천광역시","경기도","부산광역시",
+"대구광역시","광주광역시","대전광역시","울산광역시",
+"강원특별자치도","충청북도","충청남도",
+"전라북도","전라남도","경상북도","경상남도","제주특별자치도"
+];
+
+if(schools.length===0){
+schools.push({
+type:"일반고",
+region:"인천광역시",
+name:"인천고등학교",
+poster:""
+});
+saveData();
+}
+
+function saveData(){
+localStorage.setItem("schools",JSON.stringify(schools));
+}
+
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
+document.getElementById(id).classList.add("show");
+}
+
+function guestLogin(){
+showPage("mainPage");
+}
+
+function openTeacher(){
+document.getElementById("teacherLoginBox").style.display="block";
+}
+
+function closeTeacher(){
+document.getElementById("teacherLoginBox").style.display="none";
+}
+
+function teacherLogin(){
+if(
+document.getElementById("adminId").value==="admin" &&
+document.getElementById("adminPw").value==="1234!"
+){
+teacherMode=true;
+document.getElementById("teacherMenu").style.display="block";
+showPage("mainPage");
+}else{
+alert("로그인 실패");
+}
+}
+
+function logout(){
+teacherMode=false;
+location.reload();
+}
+
+/* 유형 */
+function renderTypes(){
+let html="";
+types.forEach(t=>{
+html+=`
+<div class="typeBtn ${selectedType===t?'active':''}"
+onclick="selectType('${t}')">${t}</div>`;
+});
+document.getElementById("typeGrid").innerHTML=html;
+}
+
+function selectType(t){
+selectedType=t;
+renderTypes();
+updateSchoolList();
+}
+
+/* select */
+function fillSelects(){
+let regionHtml="";
+regions.forEach(r=>{
+regionHtml+=`<option>${r}</option>`;
+});
+
+document.getElementById("regionSelect").innerHTML=regionHtml;
+document.getElementById("manageRegion").innerHTML=regionHtml;
+
+let typeHtml="";
+types.forEach(t=>{
+typeHtml+=`<option>${t}</option>`;
+});
+
+document.getElementById("manageType").innerHTML=typeHtml;
+
+updateSchoolList();
+}
+
+function updateSchoolList(){
+let region=document.getElementById("regionSelect").value;
+
+let list=schools.filter(s=>
+s.type===selectedType &&
+s.region===region
+);
+
+let html=`<option value="">학교 선택</option>`;
+
+list.forEach(s=>{
+html+=`<option>${s.name}</option>`;
+});
+
+document.getElementById("schoolSelect").innerHTML=html;
+}
+
+document.getElementById("regionSelect").onchange=updateSchoolList;
+
+/* 검색 */
+function searchSchool(){
+let name=document.getElementById("schoolSelect").value;
+
+if(name===""){
+alert("학교를 선택하세요.");
+return;
+}
+
+openDetail(name);
+}
+
+function openDetail(name){
+showPage("detailPage");
+
+let school=schools.find(s=>s.name===name);
+
+document.getElementById("detailTitle").innerText=name;
+
+if(school.poster){
+document.getElementById("posterBox").innerHTML=
+`<img src="${school.poster}">`;
+}else{
+document.getElementById("posterBox").innerHTML=
+`<div class="empty">등록된 포스터가 없습니다.</div>`;
+}
+}
+
+/* 교사 관리 */
+function openManage(){
+showPage("managePage");
+}
+
+function saveSchool(){
+let type=document.getElementById("manageType").value;
+let region=document.getElementById("manageRegion").value;
+let name=document.getElementById("manageName").value.trim();
+
+if(name===""){
+alert("학교 이름 입력");
+return;
+}
+
+let found=schools.find(s=>
+s.type===type &&
+s.region===region &&
+s.name===name
+);
+
+if(found){
+found.poster=selectedImage || found.poster;
+}else{
+schools.push({
+type:type,
+region:region,
+name:name,
+poster:selectedImage
+});
+}
+
+saveData();
+updateSchoolList();
+alert("저장 완료");
+}
+
+function deleteSchool(){
+let type=document.getElementById("manageType").value;
+let region=document.getElementById("manageRegion").value;
+let name=document.getElementById("manageName").value.trim();
+
+schools=schools.filter(s=>
+!(s.type===type && s.region===region && s.name===name)
+);
+
+saveData();
+updateSchoolList();
+alert("삭제 완료");
+}
+
+function backMain(){
+showPage("mainPage");
+}
+
+/* 파일 */
+const drop=document.getElementById("dropZone");
+const file=document.getElementById("fileInput");
+
+drop.onclick=()=>file.click();
+
+file.onchange=function(){
+loadImage(this.files[0]);
+}
+
+drop.ondragover=function(e){
+e.preventDefault();
+}
+
+drop.ondrop=function(e){
+e.preventDefault();
+loadImage(e.dataTransfer.files[0]);
+}
+
+function loadImage(f){
+const reader=new FileReader();
+
+reader.onload=function(e){
+selectedImage=e.target.result;
+document.getElementById("preview").src=selectedImage;
+document.getElementById("preview").style.display="block";
+}
+
+reader.readAsDataURL(f);
+}
+
+renderTypes();
+fillSelects();
+</script>
+
+</body>
+</html>
